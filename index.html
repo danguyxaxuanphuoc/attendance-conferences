@@ -18,21 +18,26 @@
             position: relative;
         }
 
-        /* Hình nền chìm toàn màn hình */
-        body::before {
-            content: "";
+        /* Ba tấm nền bằng nhau ghép thành một ảnh toàn màn hình */
+        #background-gallery {
             position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            /* background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Flag_of_the_Communist_Party_of_Vietnam.svg/512px-Flag_of_the_Communist_Party_of_Vietnam.svg.png'); */
-            /* background-image: url('https://github.com/khiemht-du-xp/attendance-conferences/blob/main/statics/phuxuan-lake.png'); */
-            background-image: url('https://raw.githubusercontent.com/khiemht-du-xp/attendance-conferences/refs/heads/main/statics/phuxuan-lake.png');
-            background-size: 100%;
-            background-position: center center;
-            background-repeat: no-repeat;
-            opacity: 1.0;
+            inset: 0;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             z-index: 0;
             pointer-events: none;
         }
+
+        .background-panel {
+            height: 100vh;
+            background-image: url('https://raw.githubusercontent.com/khiemht-du-xp/attendance-conferences/refs/heads/main/statics/phuxuan-lake.png');
+            background-size: 300% 100%;
+            background-repeat: no-repeat;
+        }
+
+        .background-panel:nth-child(1) { background-position: left center; }
+        .background-panel:nth-child(2) { background-position: center center; }
+        .background-panel:nth-child(3) { background-position: right center; }
 
         .container { position: relative; z-index: 2; }
 
@@ -110,19 +115,20 @@
         .form-label { font-weight: 600; color: #444; font-size: 0.9rem; }
         .device-badge { font-size: 0.75rem; color: #777; margin-top: 15px; }
 
-        /* Hiệu ứng cờ rơi */
-        #flag-fall-container {
+        /* Hiệu ứng bông tuyết rơi */
+        #snow-fall-container {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             pointer-events: none;
             z-index: 1;
             overflow: hidden;
         }
-        .falling-flag {
+        .falling-snowflake {
             position: absolute;
             top: -50px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
-            border-radius: 2px;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            user-select: none;
         }
         @keyframes fallAnimation {
             0% { top: -10%; transform: translateX(0) rotate(0deg); opacity: 0; }
@@ -130,30 +136,20 @@
             50% { transform: translateX(25px) rotate(8deg); }
             100% { top: 110%; transform: translateX(-25px) rotate(-12deg); opacity: 0; }
         }
-        /* Hien thi tren dien thoai */
-        /* @media (max-width: 768px) {
-            body::before {
-                aspect-ratio: 415.5 / 352;
-                background-size: 200% 100%;
-                background-position: left center;
-                margin-bottom: 10px; /* Khoang cach giua 2 tam */
+        @media (max-width: 768px) {
+            #background-gallery {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
             }
-
-            body::after {
-                content: "";
-                display: block;
-                width: 100%;
-                aspect-ratio: 415.5 / 352;
-                background-image: url('https://raw.githubusercontent.com/khiemht-du-xp/attendance-conferences/refs/heads/main/statics/phuxuan-lake.png');
-                background-size: 200% 100%;
-                background-position: right center;
-                background-repeat: no-repeat;
-            }
-        } */
+        }
     </style>
 </head>
 <body>
-    <div id="flag-fall-container"></div>
+    <div id="background-gallery" aria-hidden="true">
+        <div class="background-panel"></div>
+        <div class="background-panel"></div>
+        <div class="background-panel"></div>
+    </div>
+    <div id="snow-fall-container"></div>
 
     <div class="container">
         <div class="row justify-content-center">
@@ -699,25 +695,25 @@
                 submitBtn.disabled = false; 
                 btnContent.innerHTML = '<i class="fa-solid fa-check-circle me-2"></i>Xác nhận điểm danh'; 
             } });  
-            // 5. Hiệu ứng cờ Đảng & cờ Tổ quốc rơi 
-            // const flagImages = [ 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Flag_of_the_Communist_Party_of_Vietnam.svg/200px-Flag_of_the_Communist_Party_of_Vietnam.svg.png', 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/200px-Flag_of_Vietnam.svg.png' ]; 
-            // const flagImages = ['https://upload.wikimedia.org/wikipedia/commons/b/bf/L%C3%A1_c%E1%BB%9D_c%E1%BB%A7a_%C4%90%E1%BA%A3ng_c%E1%BB%99ng_s%E1%BA%A3n_Vi%E1%BB%87t_Nam.png'];
-            const flagImages = ['https://raw.githubusercontent.com/khiemht-du-xp/attendance-conferences/refs/heads/main/statics/flag-party-VN-rm.png'];
-            
-            function createFallingFlag() { 
-                const container = document.getElementById('flag-fall-container'); 
-                if (!container) return; 
-                const flag = document.createElement('img'); 
-                flag.src = flagImages[Math.floor(Math.random() * flagImages.length)]; 
-                flag.classList.add('falling-flag'); const size = Math.random() * 14 + 22; 
-                const duration = Math.random() * 5 + 8; flag.style.width = `${size}px`;
-                flag.style.left = `${Math.random() * 100}vw`; 
-                flag.style.animation = `fallAnimation ${duration}s linear infinite`;
-                container.appendChild(flag);
-                setTimeout(() => flag.remove(), duration * 1000);
+            // 5. Hiệu ứng bông tuyết rơi
+            const snowflakeSymbols = ['❄', '❅', '❆'];
+
+            function createFallingSnowflake() {
+                const container = document.getElementById('snow-fall-container');
+                if (!container) return;
+                const snowflake = document.createElement('span');
+                snowflake.textContent = snowflakeSymbols[Math.floor(Math.random() * snowflakeSymbols.length)];
+                snowflake.classList.add('falling-snowflake');
+                const size = Math.random() * 14 + 14;
+                const duration = Math.random() * 5 + 8;
+                snowflake.style.fontSize = `${size}px`;
+                snowflake.style.left = `${Math.random() * 100}vw`;
+                snowflake.style.animation = `fallAnimation ${duration}s linear infinite`;
+                container.appendChild(snowflake);
+                setTimeout(() => snowflake.remove(), duration * 1000);
             }
-            for (let i = 0; i < 10; i++) setTimeout(createFallingFlag, i * 900);
-            setInterval(createFallingFlag, 2800);
+            for (let i = 0; i < 10; i++) setTimeout(createFallingSnowflake, i * 900);
+            setInterval(createFallingSnowflake, 2800);
 
             window.onload = initApp;
     </script>
